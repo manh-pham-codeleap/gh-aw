@@ -236,6 +236,7 @@ type AWFModelRoutingConfig struct {
 	Objective           AWFModelRoutingObjective `json:"objective"`
 	Task                AWFModelRoutingTask      `json:"task"`
 	CandidateModels     []string                 `json:"candidateModels,omitempty"`
+	Preferences         []string                 `json:"preferences,omitempty"`
 	Endpoints           []string                 `json:"endpoints,omitempty"`
 	SupportedEfforts    []string                 `json:"supportedEfforts,omitempty"`
 	AdaptiveSummaryFile string                   `json:"adaptiveSummaryFile,omitempty"`

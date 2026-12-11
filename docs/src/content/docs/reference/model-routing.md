@@ -64,6 +64,20 @@ Use exact model names or [model aliases](/gh-aw/reference/model-tables/), not wi
 
 The shortlist does **not** restrict sub-agents. For example, a Claude sub-agent can still use its own model while the main agent chooses between the two GPT models above, if the engine supports that combination. To restrict *every* model request in the main agent's job, including sub-agent requests, use a [model policy](/gh-aw/reference/glossary/#model-policy-modelsallowed-modelsblocked) instead. A shortlist cannot override that policy.
 
+### Prefer model families
+
+For any router level, you can order matching models in the main-agent router's response:
+
+```aw wrap
+model: router/robust
+model-routing:
+  preferences: [gpt-*, claude-opus-*]
+```
+
+Patterns match unqualified, lowercase model names; `*` matches any characters. The first matching pattern takes precedence. Matched choices are reordered among their original positions; unmatched choices stay in place, and the router's order is retained within each preference. Adaptive selection cannot replace a guard-passing matched choice with one from a lower preference, although an unmatched choice can still be selected. An empty list or omitted preferences leaves the router's ranking unchanged.
+
+Preferences do not restrict models or override eligibility and selection guards. They do not affect router-failure fallback, fixed models, sub-agent routing, or inference recovery. Declare one list in the workflow or a shared import. A nonempty list requires routing and an AWF release that supports `apiProxy.routing.preferences`; older AWF versions reject the configuration at startup.
+
 ## Default routing for workflows without a model
 
 Eligible workflows using GitHub Copilot inference on AWF v0.29.21 or newer already route when no model is set. Workflows pinned to an older AWF release without router fallback keep their non-routed default when `model` is omitted. Expression-driven dynamic routing still works on older routing-capable AWF pins.

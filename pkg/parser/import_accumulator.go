@@ -79,6 +79,7 @@ type importAccumulator struct {
 	// These express a model preference without selecting a specific engine.
 	mergedEngineModel string
 	routerShortlists  [][]string
+	routerPreferences [][]string
 	routerDisabled    bool
 	// engineModelChoiceDeclared records that an import declares a top-level model
 	// or a preference-only engine model choice, including empty values.
@@ -205,6 +206,7 @@ func (acc *importAccumulator) populateImportsResultScalars(result *ImportsResult
 	result.MergedEngineMCPSessionTimeout = acc.mergedEngineMCPSessionTimeout
 	result.MergedEngineModel = acc.mergedEngineModel
 	result.RouterShortlists = acc.routerShortlists
+	result.RouterPreferences = acc.routerPreferences
 	result.RouterDisabled = acc.routerDisabled
 	result.EngineModelChoiceDeclared = acc.engineModelChoiceDeclared
 	result.MergedMaxTurns = acc.mergedMaxTurns
