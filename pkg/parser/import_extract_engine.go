@@ -115,6 +115,9 @@ func (acc *importAccumulator) extractTopLevelRouting(fm map[string]any, fullPath
 		if list, ok := routing["allowed-models"]; ok {
 			acc.routerShortlists = append(acc.routerShortlists, parseStringSliceField(list, true))
 		}
+		if list, ok := routing["preferences"]; ok {
+			acc.routerPreferences = append(acc.routerPreferences, parseStringSliceField(list, true))
+		}
 		if enabled, ok := routing["adaptive"].(bool); ok && acc.mergedAdaptiveRouting == nil {
 			acc.mergedAdaptiveRouting = &enabled
 			parserLog.Printf("Extracted model-routing.adaptive from import %s: %t", fullPath, enabled)

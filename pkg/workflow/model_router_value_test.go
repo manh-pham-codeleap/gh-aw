@@ -207,6 +207,54 @@ func TestCompileRouterModelValue_TopLevelShortlist(t *testing.T) {
 	}
 }
 
+func TestModelRoutingPreferences(t *testing.T) {
+	for _, model := range []string{"router", "router/economy", "router/balanced", "router/robust"} {
+		t.Run(model, func(t *testing.T) {
+			compiled := compileDefaultRoutingSource(t, routerValueBase+"model: "+model+"\nengine: copilot\nmodel-routing:\n  preferences: [gpt-*, claude-opus-*]\n---\nReport.\n")
+			require.NoError(t, compiled.err)
+			configs := compiled.awfConfigs(t)
+			require.Len(t, configs, 1)
+			routing := configs[0]["apiProxy"].(map[string]any)["routing"].(map[string]any)
+			require.Equal(t, []any{"gpt-*", "claude-opus-*"}, routing["preferences"])
+		})
+	}
+	t.Run("imported", func(t *testing.T) {
+		compiled := compileDefaultRoutingFiles(t, map[string]string{
+			"main.md":         routerValueBase + "model: router\nengine: copilot\nimports: [shared/prefs.md]\n---\nReport.\n",
+			"shared/prefs.md": "---\nmodel-routing:\n  preferences: [gpt-*, claude-opus-*]\n---\n",
+		})
+		require.NoError(t, compiled.err)
+		routing := compiled.awfConfigs(t)[0]["apiProxy"].(map[string]any)["routing"].(map[string]any)
+		require.Equal(t, []any{"gpt-*", "claude-opus-*"}, routing["preferences"])
+	})
+	t.Run("empty", func(t *testing.T) {
+		compiled := compileDefaultRoutingSource(t, routerValueBase+"model: router\nengine: copilot\nmodel-routing: {preferences: []}\n---\nReport.\n")
+		require.NoError(t, compiled.err)
+		routing := compiled.awfConfigs(t)[0]["apiProxy"].(map[string]any)["routing"].(map[string]any)
+		require.NotContains(t, routing, "preferences")
+	})
+	for _, invalid := range []string{"[GPT-*]", "[gpt-*, gpt-*]", "[123]", "not-a-list"} {
+		t.Run("invalid imported "+invalid, func(t *testing.T) {
+			compiled := compileDefaultRoutingFiles(t, map[string]string{
+				"main.md":         routerValueBase + "model: router\nengine: copilot\nimports: [shared/prefs.md]\n---\nReport.\n",
+				"shared/prefs.md": "---\nmodel-routing:\n  preferences: " + invalid + "\n---\n",
+			})
+			require.Error(t, compiled.err)
+		})
+	}
+	t.Run("fixed model rejects preferences", func(t *testing.T) {
+		compiled := compileDefaultRoutingSource(t, routerValueBase+"model: gpt-5.6-luna\nengine: copilot\nmodel-routing: {preferences: [gpt-*]}\n---\nReport.\n")
+		require.ErrorContains(t, compiled.err, "preferences require model routing")
+	})
+	t.Run("duplicate declarations", func(t *testing.T) {
+		compiled := compileDefaultRoutingFiles(t, map[string]string{
+			"main.md":         routerValueBase + "model: router\nengine: copilot\nmodel-routing: {preferences: [gpt-*]}\nimports: [shared/prefs.md]\n---\nReport.\n",
+			"shared/prefs.md": "---\nmodel-routing: {preferences: [claude-*]}\n---\n",
+		})
+		require.ErrorContains(t, compiled.err, "more than one preference list")
+	})
+}
+
 func TestCompileRouterModelValue_ImportedShortlistInputSubstitution(t *testing.T) {
 	const body = "---\nReport.\n"
 	const shared = `---

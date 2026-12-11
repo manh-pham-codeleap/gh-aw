@@ -23,6 +23,7 @@ type CopilotModelRoutingConfig struct {
 	Goal          string
 	Mode          string
 	AllowedModels []string
+	Preferences   []string
 	// implicit marks the compiler's cost/auto default, as opposed to an
 	// authored or imported engine.model-routing block. It is never emitted.
 	implicit bool

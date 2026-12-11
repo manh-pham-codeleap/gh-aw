@@ -396,6 +396,9 @@ func (c *Compiler) populateWorkflowBuildContext(ctx *workflowBuildContext) error
 	c.applyDefaultModelRouting(ctx)
 	c.applyAutoModelRouting(ctx)
 	c.applyDynamicModelRouting(ctx)
+	if err := applyRoutingPreferences(ctx.frontmatter.Frontmatter, ctx.engineSetup.importsResult.RouterPreferences, ctx.workflowData); err != nil {
+		return c.formatEngineSetupError(ctx, err)
+	}
 	if err := c.applyAdaptiveRouting(ctx); err != nil {
 		return err
 	}

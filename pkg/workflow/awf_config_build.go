@@ -179,6 +179,7 @@ func BuildAWFConfigJSON(config AWFCommandConfig) (string, error) { //nolint:larg
 			Provider:            modelRoutingNativeProvider(config.EngineName, config.WorkflowData),
 			Objective:           AWFModelRoutingObjective{Goal: routing.Goal, Mode: routing.Mode},
 			Task:                AWFModelRoutingTask{ConversationFile: modelRoutingConversationFile},
+			Preferences:         routing.Preferences,
 			Endpoints:           endpoints,
 			SupportedEfforts:    supportedEfforts,
 			AdaptiveSummaryFile: adaptiveSummaryFile,

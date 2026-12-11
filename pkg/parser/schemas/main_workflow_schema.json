@@ -14912,6 +14912,16 @@
           "additionalProperties": false,
           "minProperties": 1,
           "properties": {
+            "preferences": {
+              "type": "array",
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9*][a-z0-9.*_-]*$"
+              },
+              "description": "Ordered model-name patterns. Earlier matches take precedence over later matches; an empty list leaves the router ranking unchanged."
+            },
             "allowed-models": {
               "$ref": "#/$defs/engine_config/oneOf/1/properties/model-routing/oneOf/0/properties/allowed-models",
               "description": "For a literal router model value, specify at least one exact model name or gh-aw alias. Declare one list across the workflow and its imports. The engine's capabilities and models.allowed/blocked still apply."

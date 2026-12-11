@@ -107,6 +107,24 @@ func workflowRouterShortlist(frontmatter map[string]any, imported [][]string) ([
 	return nil, nil
 }
 
+func applyRoutingPreferences(frontmatter map[string]any, imported [][]string, data *WorkflowData) error {
+	block := ExtractMapField(frontmatter, "model-routing")
+	if _, ok := block["preferences"]; ok {
+		imported = append(imported, ParseStringArrayFromConfig(block, "preferences", modelRouterValueLog))
+	}
+	if len(imported) > 1 {
+		return NewValidationError("model-routing.preferences", "", "more than one preference list is configured", "Declare preferences once, in the workflow or one import.")
+	}
+	if len(imported) == 0 || len(imported[0]) == 0 {
+		return nil
+	}
+	if !isModelRoutingEnabled(data) {
+		return NewValidationError("model-routing.preferences", "", "preferences require model routing", "Select a router model or remove preferences.")
+	}
+	data.EngineConfig.ModelRouting.Preferences = imported[0]
+	return nil
+}
+
 // applyRouterModelValue normalizes a main-agent router value into the engine's
 // model-routing configuration. It returns the main-agent model to use, which is
 // empty when model is a router value.
